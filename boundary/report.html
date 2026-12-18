@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Invoice access · Tenant Boundary Lab</title>
+<style>
+:root{--ink:#122e30;--dim:#516667;--paper:#f5f6f2;--line:#dce3dd;--green:#006853;--mint:#d9f5e6;--white:#fff;--teal:#103e40}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main,header{width:min(1250px,94%);margin:auto}
+header,.brand,.tools,.intro,.bar,.legend,.tabs,.fact,.status,.foot{display:flex;align-items:center}
+header,.intro,.bar,.fact,.foot{justify-content:space-between}
+header{height:78px;border-bottom:1px solid #ccd7d1}
+.brand{font-weight:700;font-size:19px;gap:10px;letter-spacing:-.5px}
+.tools,.legend{gap:16px}
+.tools,.foot,.legend,.hint{color:var(--dim);font-size:14px}
+.tag,.key,small,.mono,th:not(:first-child){font:600 12px/1.4 Consolas,monospace}
+.tag,.key,small{text-transform:uppercase;letter-spacing:1.3px}
+.tag{color:var(--green)}
+button{cursor:pointer;color:inherit;background:transparent;font:inherit;border:0}
+button:focus-visible{outline:3px solid #2764ce;outline-offset:2px}
+#language{border:1px solid #bdccc4;border-radius:22px;padding:7px 14px;font-weight:600}
+.intro{gap:16px;padding:36px 0 29px}
+h1{font-size:clamp(32px,3.25vw,48px);letter-spacing:-1.6px;line-height:1.13;margin:7px 0 10px}
+p{margin:0}
+.intro p{color:var(--dim)}
+.score{border-left:1px solid #c2d2ca;padding:0 8px 0 32px;flex-shrink:0}
+.score strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-1px;color:var(--green)}
+.score span{font-size:14px;color:var(--dim)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:18px}
+.card,aside{border-radius:18px;padding:24px;min-width:0}
+.card{background:white;border:1px solid var(--line)}
+.bar{margin-bottom:19px;gap:10px;flex-wrap:wrap}
+.tabs{background:#eef2ee;border-radius:10px;padding:4px}
+.tabs button{font-weight:600;font-size:15px;padding:9px 18px;border-radius:8px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+.legend{gap:12px;flex-wrap:wrap;font-size:13px}
+.legend b{margin-right:5px;font-size:16px}
+.scroll{overflow-x:auto;padding:3px}
+table{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed}
+th{font-size:14px;text-align:center;color:var(--dim);padding:4px 0}
+th:first-child{text-align:left;width:133px;background:white}
+th em{display:block;font:400 12px/1.6 "Segoe UI",Arial,sans-serif;font-style:normal;color:var(--dim);white-space:nowrap}
+tbody th{color:var(--ink);font-weight:650;font-size:16px}
+tbody tr:nth-child(4) th{border-top:1px solid var(--line)}
+td{padding:0}
+.cell{display:block;width:100%;height:52px;border-radius:8px;font-size:22px;font-weight:600;line-height:1}
+.cell:hover{box-shadow:inset 0 0 0 2px #87aaa5}
+.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.cell[aria-pressed=true]:focus-visible{outline:3px solid #2764ce}
+.ok{background:var(--mint);color:var(--green)}
+.not_found{background:#eef1f0;color:#53696b}
+.conflict{background:#ffedc8;color:#805209}
+.legend b{display:inline-block;width:22px;line-height:22px;border-radius:5px;text-align:center}
+.hint{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+aside{background:var(--teal);color:white}
+aside .key,aside .mono{color:#b7d9d1}
+.status{gap:10px;font-size:26px;font-weight:600;margin:14px 0 8px;letter-spacing:-.4px}
+.status b{width:32px;height:32px;text-align:center;border-radius:50%;line-height:32px;font-size:20px}
+#why{min-height:78px;color:#e0efed;font-size:15px}
+.facts{margin-top:14px;border-top:1px solid #ffffff36;padding-top:10px}
+.fact{gap:8px;font-size:14px;padding:6px 0;color:#c5dedb;flex-wrap:wrap}
+.fact strong{color:white;text-align:right}
+#proof{color:#a4f3cf;border-top:1px solid #ffffff36;margin-top:12px;padding-top:13px;font-size:14px}
+.foot{margin:19px 0;gap:12px;flex-wrap:wrap}
+@media(max-width:1140px){.layout{grid-template-columns:minmax(0,1fr) 288px}.card,aside{padding:16px}th:first-child{width:111px}.bar{margin-bottom:6px}}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}#why{min-height:auto}.facts{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.bar{margin-bottom:12px}}
+@media(max-width:680px){
+header{height:64px}.brand{font-size:16px;gap:6px}.tools span{display:none}#language{font-size:13px;padding:7px 10px}
+.intro{align-items:start;flex-direction:column;padding:22px 2px;gap:10px}.intro p{font-size:14px}
+.score{border:0;padding:0}.score strong{display:inline;font-size:18px;margin-right:6px}
+.card{padding:10px}.scroll{margin:0 -6px}table{min-width:330px;border-spacing:4px}
+th:first-child{position:sticky;left:0;width:92px;box-shadow:3px 0 white}
+th em{font-size:11px;white-space:normal}tbody th{font-size:14px}
+.prefix{display:none}
+.facts{display:block}.cell{height:44px}.legend{gap:8px}.hint{margin-top:6px}.foot{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" width="34" height="36" viewBox="0 0 34 36" fill="none">
+<path d="M17 1 32 7v10q0 11-15 18Q2 28 2 17V7Z" fill="#103e40"/>
+<path d="M11 10v15M23 10v15" stroke="#9df2cc" stroke-width="3"/>
+<path d="M7 17h20" stroke="#fff" stroke-width="3"/></svg>Tenant Boundary Lab</div>
+<div class="tools"><span id="snapshot"></span><button id="language" type="button">Tiếng Việt</button></div>
+</header>
+<main>
+<noscript>This offline interactive view requires JavaScript. Open matrix.json for the raw results.</noscript>
+<div class="intro">
+<div><div class="tag" id="label"></div><h1 id="title"></h1><p id="lead"></p></div>
+<div class="score"><strong id="count"></strong><span id="passed"></span></div>
+</div>
+<div class="layout">
+<section class="card" aria-labelledby="title">
+<div class="bar"><div class="tabs" role="group" id="actions">
+<button id="read"></button><button id="approve"></button></div><div class="legend" id="legend"></div></div>
+<div class="scroll"><table id="grid"></table></div>
+<p class="hint" id="hint"></p>
+</section>
+<aside aria-live="polite" aria-atomic="true" id="detail"></aside>
+</div>
+<div class="foot"><span id="note"></span><span class="mono">python -m boundary check</span></div>
+</main>
+<script type="application/json" id="evidence">__EVIDENCE__</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("evidence").textContent);
+let vi = false;
+let action = "read";
+let selected = 1;
+const t = (en, vn) => vi ? vn : en;
+const symbols = {ok:"✓", not_found:"×", conflict:"↺"};
+const names = () => ({
+  ok:t("Allowed","Cho phép"), not_found:t("Hidden","Ẩn"), conflict:t("Conflict","Xung đột")
+});
+const roles = role => role === "member" ? t("Member","Nhân viên") : t("Reviewer","Người duyệt");
+function reason(row) {
+  const {actor,tenant,owner,company} = row;
+  switch(row.reason) {
+    case "owner": return t(actor+" owns this invoice in "+tenant+" and may read it.",actor+" sở hữu hóa đơn này tại "+tenant+" nên có thể đọc.");
+    case "reviewer": return t("Reviewers may read all invoices in their active company.", "Người duyệt được đọc mọi hóa đơn trong công ty của phiên hiện tại.");
+    case "private": return t(actor+" is a member at "+tenant+". Only "+owner+" and company reviewers can read this invoice.", actor+" là nhân viên tại "+tenant+". Chỉ "+owner+" và người duyệt của công ty được đọc hóa đơn này.");
+    case "outside_scope": return !company ? t("This invoice does not exist. The caller gets the same reply as for a hidden invoice.", "Hóa đơn này không tồn tại. Phản hồi giống như khi hóa đơn bị ẩn.") :
+      t("This session belongs to "+tenant+". The invoice belongs to "+company+". Access stops at the company boundary.", "Phiên thuộc "+tenant+" nhưng hóa đơn thuộc "+company+". Hệ thống chặn truy cập giữa hai công ty.");
+    case "role_required": return t("Only reviewers may approve invoices. This session has member access.", "Chỉ người duyệt mới được duyệt hóa đơn. Phiên này có quyền nhân viên.");
+    case "self_approval": return t(actor+" is a reviewer but cannot approve their own invoice.", actor+" có quyền duyệt nhưng không được tự duyệt hóa đơn của mình.");
+    case "already_approved": return t("This invoice was already approved. No second change is made.", "Hóa đơn đã được duyệt. Hệ thống không ghi thay đổi lần hai.");
+    case "approved": return t(actor+" is a reviewer at "+tenant+" and can approve this pending invoice owned by "+owner+".",actor+" là người duyệt tại "+tenant+" và có thể duyệt hóa đơn đang chờ của "+owner+".");
+    default: return row.reason;
+  }
+}
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function detail(row) {
+  const panel = byId("detail");
+  const status = el("div",names()[row.actual],"status");
+  status.prepend(el("b",symbols[row.actual],row.actual));
+  const why = el("p", reason(row));
+  why.id = "why";
+  const facts = el("div",undefined,"facts");
+  for (const [label,value] of [
+    [t("Session","Phiên"),row.actor+" · "+row.tenant],
+    [t("Invoice","Hóa đơn"),row.invoice],
+    [t("Owner","Chủ sở hữu"),row.owner ? row.owner+" · "+row.company : "—"],
+    [t("Expected","Kỳ vọng"),row.expected],
+    [t("Actual","Thực tế"),row.actual],
+    [t("Audit reason","Nhật ký"),row.reason]
+  ]) {
+    const item = el("div",label,"fact");
+    item.append(el("strong",value));
+    facts.append(item);
+  }
+  const proof = el("div",row.passed ? t("✓ Status, data and state match","✓ Đúng kết quả, dữ liệu và trạng thái") : "FAIL");
+  proof.id = "proof";
+  panel.replaceChildren(el("div",t("Decision trace","Lý do quyết định"),"key"),status,why,facts,proof);
+}
+function render() {
+  document.documentElement.lang = vi ? "vi" : "en";
+  const part = data.filter(r => r.action === action);
+  const targets = [...new Set(part.map(r => r.invoice))];
+  const labels = {
+    language:t("Tiếng Việt","English"), snapshot:t("Offline snapshot","Báo cáo ngoại tuyến"),
+    label:t("Invoice authorization","Phân quyền hóa đơn"),
+    title:action === "read" ? t("Who can read each invoice?","Ai được đọc từng hóa đơn?") : t("Who can approve each invoice?","Ai được duyệt từng hóa đơn?"),
+    lead:t("Select a cell to inspect the decision for one session and invoice.","Chọn một ô để xem quyết định cho từng phiên và hóa đơn."),
+    count:data.filter(r => r.passed).length+" / "+data.length, passed:t("cases passed across both actions","ca đạt cho cả hai thao tác"),
+    read:t("Read","Đọc"), approve:t("Approve","Duyệt"),
+    hint:t("David has a different role in each company. Compare his two rows. INV-999 is a missing invoice.","David có vai trò khác nhau tại mỗi công ty. Hãy so sánh hai hàng của David. INV-999 không tồn tại."),
+    note:t("Synthetic records · Fresh database per cell · Internal details shown for training","Dữ liệu giả lập · Mỗi ô dùng một CSDL mới · Chi tiết nội bộ chỉ dành cho học tập")
+  };
+  for (const [id,value] of Object.entries(labels)) byId(id).textContent = value;
+  byId("actions").setAttribute("aria-label",t("Action","Thao tác"));
+  for (const a of ["read","approve"]) byId(a).setAttribute("aria-pressed",String(a === action));
+  byId("legend").replaceChildren();
+  for (const key of Object.keys(symbols)) {
+    if (!part.some(r => r.actual === key)) continue;
+    const item = el("span",names()[key]);
+    item.prepend(el("b",symbols[key],key));
+    byId("legend").append(item);
+  }
+  const table = byId("grid");
+  table.replaceChildren();
+  table.setAttribute("aria-label",labels.title);
+  const head = table.createTHead().insertRow();
+  for (const name of [t("Session","Phiên"), ...targets]) {
+    const th = el("th",targets.includes(name) ? name.slice(4) : name);
+    th.scope = "col";
+    if (targets.includes(name)) {
+      th.prepend(el("span","INV-","prefix"));
+      th.append(el("em",part.find(r => r.invoice === name).company || "—"));
+    }
+    head.append(th);
+  }
+  const body = table.createTBody();
+  let tr;
+  part.forEach((row, i) => {
+    if (i % targets.length === 0) {
+      tr = body.insertRow();
+      const th = el("th",row.actor);
+      th.scope = "row";
+      th.append(el("em",row.tenant+" · "+roles(row.role)));
+      tr.append(th);
+    }
+    const b = el("button",symbols[row.actual],"cell "+row.actual);
+    b.setAttribute("aria-label",[labels[action],row.actor,row.tenant,row.invoice,names()[row.actual]].join(" / "));
+    b.setAttribute("aria-pressed",String(i === selected));
+    b.onclick = () => {
+      table.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed","false");
+      selected = i;
+      b.setAttribute("aria-pressed","true");
+      detail(row);
+    };
+    tr.insertCell().append(b);
+  });
+  detail(part[selected]);
+}
+byId("language").onclick = () => { vi = !vi; render(); };
+for (const a of ["read","approve"]) byId(a).onclick = () => { action = a; render(); };
+render();
+</script>
+</body>
+</html>
